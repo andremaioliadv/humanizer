@@ -78,6 +78,19 @@ Now humanize this text:
 
 The skill will analyze your sentence rhythm, word choices, and quirks, then apply them to the rewrite instead of producing generic "clean" output.
 
+### Legal Writing Mode (PT-BR / Peças Jurídicas)
+
+For Brazilian Portuguese legal documents (petições, recursos, contestações, memoriais), ask directly:
+
+```
+/humanizer
+
+Humanize esta peça jurídica para linguagem clara e fluida para o juiz:
+[cole a peça aqui]
+```
+
+This mode keeps the 30 patterns below in play but adjusts the false-positive list for legal precision (repeating party names, citing legislation, and using a formal register are expected here, not AI tells) and adds Portuguese-legal-specific tells: gerundismo argumentativo, prolixidade no fecho, clichês jurídicos vazios ("é cediço que," "nesse diapasão"), rule-of-three padding in fundamentos, and adjective stacking. It also gives rhetorical guidance for judicial readability: one argument per paragraph, conclusion before justification, and varied sentence length. See the "Legal Writing Mode" section in `SKILL.md` for the full pattern list and a worked example.
+
 ## Overview
 
 Based on [Wikipedia's "Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) guide, maintained by WikiProject AI Cleanup. This comprehensive guide comes from observations of thousands of instances of AI-generated text.
@@ -180,6 +193,7 @@ The skill also includes a final "obviously AI generated" audit pass and a second
 
 ## Version History
 
+- **2.8.0** - Added an optional Legal Writing Mode (PT-BR) for peças jurídicas: gerundismo argumentativo, prolixidade no fecho, clichês jurídicos vazios, adjective stacking, and rule-of-three padding in fundamentos, plus rhetorical guidance for judicial readability and an adjusted false-positive list for legal precision (party-name repetition, statute/precedent citation, formal register, and travessão usage). Additive; the 30 patterns and their numbering are unchanged.
 - **2.7.0** - Added pattern #30 (diff-anchored writing); made em/en dashes a hard cut rather than "overuse"; expanded #21 to cover speculative gap-filling ("maintains a low profile"). 30 patterns total.
 - **2.6.0** - Cleanup pass: consolidated the duplicated workflow sections, gated the personality guidance to content where voice is wanted, removed the model-fingerprinting subsection, and condensed the worked example. No change to the 29 patterns.
 - **2.5.1** - Added a passive-voice / subjectless-fragment rule, raising the total to 29 patterns
