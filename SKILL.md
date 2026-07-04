@@ -1,13 +1,15 @@
 ---
 name: humanizer
-version: 2.7.0
+version: 2.8.0
 description: |
   Remove signs of AI-generated writing from text. Use when editing or reviewing
   text to make it sound more natural and human-written. Based on Wikipedia's
   comprehensive "Signs of AI writing" guide. Detects and fixes patterns including:
   inflated symbolism, promotional language, superficial -ing analyses, vague
   attributions, em dash overuse, rule of three, AI vocabulary words, passive
-  voice, negative parallelisms, and filler phrases.
+  voice, negative parallelisms, and filler phrases. Includes an optional Legal
+  Writing Mode for Brazilian Portuguese peças jurídicas (gerundismo, prolixidade,
+  clichês jurídicos, and judicial-readability rhetoric).
 license: MIT
 compatibility: claude-code opencode
 allowed-tools:
@@ -54,6 +56,91 @@ If the user provides a writing sample (their own previous writing), analyze it b
 ### How to provide a sample
 - Inline: "Humanize this text. Here's a sample of my writing for voice matching: [sample]"
 - File: "Humanize this text. Use my writing style from [file path] as a reference."
+
+
+## Legal Writing Mode (PT-BR / Peças Jurídicas)
+
+Trigger this mode when the user asks to humanize a petição, recurso, parecer, contestação, memorial, or any other peça jurídica written in Portuguese, or explicitly asks for "linguagem jurídica," "para o juiz/desembargador," or similar. The patterns above still apply in full; this section adds AI tells specific to Portuguese legal prose and adjusts which of the patterns above count as false positives in this register.
+
+### Adjust the false-positive list for legal text
+
+- **Repeating "requerente," "requerido," "autor," "réu," party names, and case numbers** is required precision in a peça, not synonym-cycling (#11). Don't force variation here; a judge needs to know exactly who did what without tracking a pronoun chain.
+- **Citing legislation and precedent** (CPC, CC, súmulas, jurisprudência do STJ/STF/TJ) is the expected mode of legal argument, not a vague attribution (#5). Vague attribution in a peça looks like "a doutrina majoritária entende" or "os tribunais têm decidido" without naming a single author or julgado.
+- **A formal, elevated register** ("Excelência," "colenda Turma," "cediço," "outrossim" used once) is the genre's baseline, not AI vocabulary (#7) by itself. Flag it only when stacked with the AI-specific tics below.
+- **Travessão (—) used for a true parenthetical aside** is standard, accepted Portuguese punctuation, more so than in English. Don't strip every travessão on sight the way #14 requires for English; cut it only when it is doing filler work ("a decisão — que, ressalte-se, merece integral reforma — viola o dispositivo legal") that a comma or period would say more plainly.
+
+### AI tells specific to Portuguese legal prose
+
+**Gerundismo argumentativo** - chains of gerund clauses tacked onto a sentence to fake depth, the same failure as #3 but built with "-ndo" instead of "-ing."
+
+Before:
+> A sentença, deixando de observar o disposto no art. 489, §1º, do CPC, e desconsiderando a jurisprudência consolidada do STJ, acabou incorrendo em nulidade, violando o devido processo legal e comprometendo a segurança jurídica.
+
+After:
+> A sentença não observou o art. 489, §1º, do CPC e contrariou a jurisprudência consolidada do STJ. Por isso, é nula: violou o devido processo legal.
+
+**Prolixidade no fecho** - inflated closing formulas that restate the same request three or four times with synonyms instead of asking once.
+
+Before:
+> Ante o exposto, diante de todo o acima demonstrado, e considerando os robustos argumentos ora aduzidos, requer-se, respeitosamente, a Vossa Excelência, que se digne a conhecer e dar provimento ao presente recurso, reformando a r. decisão guerreada, para que seja feita a mais lídima Justiça.
+
+After:
+> Ante o exposto, requer-se o conhecimento e provimento do recurso, com a reforma da decisão recorrida.
+
+**Jargão jurídico de IA (clichês vazios)** - stock phrases that pad a paragraph without adding an argument.
+
+Words to watch: é cediço que, não é demais lembrar, cumpre salientar/destacar/ressaltar, convém observar, é de sabença geral, resta cristalino/inconteste que, salta aos olhos, não pairam dúvidas, forçoso reconhecer, nesse diapasão, no que tange, quadra observar.
+
+Before:
+> É cediço que, não é demais lembrar, o princípio da boa-fé objetiva, cumpre salientar, deve nortear toda relação contratual.
+
+After:
+> O princípio da boa-fé objetiva deve nortear toda relação contratual.
+
+**Rule of three nos fundamentos** - forcing arguments into triads to look thorough, the same failure as #10.
+
+Before:
+> A decisão viola o contraditório, a ampla defesa e o devido processo legal, comprometendo a segurança jurídica, a previsibilidade e a confiança legítima.
+
+After:
+> A decisão viola o contraditório: a parte não teve oportunidade de se manifestar antes do indeferimento.
+
+**Excesso de qualificadores adjetivos** - stacking two or three adjectives before a noun to sound weightier, the Portuguese-legal version of #4's promotional inflation.
+
+Before:
+> A lídima, escorreita e robusta tese jurídica ora deduzida merece o mais completo e irrestrito acolhimento.
+
+After:
+> Esta tese merece acolhimento.
+
+**Citações em cascata sem função argumentativa** - stacking several ementas in a row without tying any of them to the specific facts of the case, the legal-writing version of #6's formulaic sections.
+
+Before: three unexplained ementa quotes pasted back to back.
+
+After: one ementa, cited by number, followed by a sentence connecting it directly to the fact pattern at hand.
+
+### Rhetorical guidance for judicial readability
+
+A peça persuades a judge or desembargador who reads dozens of these a day. Aim for classical rhetorical economy, not accumulation:
+
+- **One argument per paragraph.** State the rule, apply it to this case's facts, state the consequence, then stop.
+- **Lead with the conclusion, then the reason**, rather than building through several subordinate clauses before the point lands.
+- **Prefer short declarative sentences over deeply embedded clauses.** A sentence with four nested "que" clauses is harder to parse under deadline, not more persuasive.
+- **Cut connective throat-clearing** ("nesse diapasão," "por conseguinte," "outrossim," "destarte") when a period does the same work.
+- **Vary sentence length on purpose.** A short sentence after a long one lands the point; five sentences of the same length in a row reads mechanically, whoever wrote it.
+- **Use the active voice for the actor who did the thing** ("o juízo indeferiu" instead of "foi indeferido pelo juízo"), except where the passive is the established register for stating the law itself ("é vedado o...").
+
+### Worked example (peça)
+
+Before (AI-sounding excerpt from a recurso de apelação):
+> Ante o exposto, cumpre salientar que a r. sentença, deixando de observar o disposto no art. 489, §1º, do CPC, e desconsiderando a robusta, lídima e escorreita jurisprudência consolidada do E. Superior Tribunal de Justiça, acabou incorrendo em manifesta nulidade, violando o contraditório, a ampla defesa e o devido processo legal, comprometendo a segurança jurídica, a previsibilidade e a confiança legítima das partes. Nesse diapasão, é cediço que, não é demais lembrar, o julgador deve fundamentar suas decisões. Diante de todo o acima demonstrado, requer-se, respeitosamente, a Vossa Excelência, que se digne a conhecer e dar provimento ao presente recurso, reformando a decisão guerreada, para que seja feita a mais lídima Justiça.
+
+After (humanized):
+> A sentença não observou o art. 489, §1º, do CPC: não enfrentou os argumentos centrais da defesa nem a jurisprudência do STJ sobre o tema (REsp 1.234.567/SP). Por isso, é nula. A parte não teve oportunidade de se manifestar sobre o fundamento adotado antes da decisão, o que viola o contraditório.
+>
+> Ante o exposto, requer-se o conhecimento e provimento do recurso, com a reforma da decisão recorrida.
+
+**Changes made:** Cut the gerund chain, the rule-of-three padding, the stacked adjectives, the empty clichês ("é cediço que," "nesse diapasão"), and the redundant closing formula, then rebuilt the argument as two short paragraphs: rule, application to the facts, consequence, request.
 
 
 ## PERSONALITY AND SOUL
