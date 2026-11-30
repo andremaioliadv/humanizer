@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "humanizer",
+  "owner": {
+    "name": "andremaioliadv"
+  },
+  "metadata": {
+    "description": "Plugins mantidos neste repositório: IAJUS (pesquisa jurídica brasileira)."
+  },
+  "plugins": [
+    {
+      "name": "iajus-juris",
+      "source": "./plugins/iajus-juris",
+      "description": "IAJUS 3.0.53: pesquisa de jurisprudência e legislação brasileira pelo MCP remoto IAJUS (OAuth 2.1), com seis skills e oito subagentes.",
+      "version": "3.0.53"
+    }
+  ]
+}
